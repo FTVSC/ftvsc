@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import pandas as pd
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
@@ -8,16 +9,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 CSV_FILE = BASE_DIR / "data" / "evenements.csv"
 OUT_DIR = BASE_DIR / "output"
 OUT_FILE = OUT_DIR / "evenements_recap_2027.xlsx"
-
-CATEGORIES = [
-    "TRANSPORT",
-    "LOGISTIQUE",
-    "TRANSPORT&LOGISTIQUE",
-    "PARLER DU HANDICAP",
-    "LA MAINTENANCE INDUSTRIELLE",
-    "FORMATION CHARPENTIER COUVREUR POE",
-    "TREMPLIN INTERIM",
-]
 
 MONTHS = [
     (1, "janvier", "FFF2CC"),  # Jaune
@@ -34,8 +25,13 @@ def parse_month(date_text: str) -> int | None:
     return None
 
 
-def classify_title(title: str) -> str:
-    t = str(title).upper()
+def normalize_category(title: str) -> str:
+    """
+    Extrait une catégorie normalisée depuis le titre de l'événement,
+    tout en regroupant les variantes proches (ex. 'Parler du handicap' / 'Compenser le handicap').
+    """
+    t = re.sub(r"\s+", " ", str(title).strip().upper())
+
     if "TRANSPORT" in t and "LOGISTIQUE" in t:
         return "TRANSPORT&LOGISTIQUE"
     if "TRANSPORT" in t:
@@ -50,7 +46,10 @@ def classify_title(title: str) -> str:
         return "FORMATION CHARPENTIER COUVREUR POE"
     if "TREMPLIN INTERIM" in t:
         return "TREMPLIN INTERIM"
-    return t.strip()
+
+    # Pour tout autre événement : nettoie les suffixes de réunion/description si présents
+    cleaned = re.split(r"\s*-\s*RÉUNION|\s*-\s*REUNION|\s*\(H/F\)", t)[0].strip()
+    return cleaned or t
 
 
 def main() -> None:
@@ -58,7 +57,10 @@ def main() -> None:
 
     df = pd.read_csv(CSV_FILE, sep=";", encoding="utf-8-sig")
     df["mois_num"] = df["date"].apply(parse_month)
-    df["categorie"] = df["titre"].apply(classify_title)
+    df["categorie"] = df["titre"].apply(normalize_category)
+
+    # Catégories dynamiques : ordre d'apparition dans le CSV (ou triées avec sorted(...))
+    categories = list(dict.fromkeys(df["categorie"].dropna()))
 
     wb = Workbook()
     ws = wb.active
@@ -72,7 +74,7 @@ def main() -> None:
     header_fill = PatternFill(start_color="1F4E78", end_color="1F4E78", fill_type="solid")
     header_font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
 
-    headers = ["Mois"] + CATEGORIES + ["Total Mois"]
+    headers = ["Mois"] + categories + ["Total Mois"]
     for col_idx, h in enumerate(headers, start=1):
         cell = ws.cell(row=1, column=col_idx, value=h)
         cell.fill = header_fill
@@ -89,7 +91,7 @@ def main() -> None:
         c_m.alignment = Alignment(horizontal="left", vertical="center")
         c_m.border = grid_border
 
-        for c_offset, cat in enumerate(CATEGORIES, start=2):
+        for c_offset, cat in enumerate(categories, start=2):
             count = int(((df["mois_num"] == m_num) & (df["categorie"] == cat)).sum())
             cell = ws.cell(row=idx, column=c_offset, value=count if count > 0 else None)
             cell.fill = fill
@@ -97,8 +99,8 @@ def main() -> None:
             cell.alignment = Alignment(horizontal="center", vertical="center")
             cell.border = grid_border
 
-        last_cat_col = ws.cell(row=idx, column=len(CATEGORIES) + 1).column_letter
-        tot_col = len(CATEGORIES) + 2
+        last_cat_col = ws.cell(row=idx, column=len(categories) + 1).column_letter
+        tot_col = len(categories) + 2
         c_tot = ws.cell(row=idx, column=tot_col, value=f"=SUM(B{idx}:{last_cat_col}{idx})")
         c_tot.fill = fill
         c_tot.font = Font(name="Calibri", size=11, bold=True)
@@ -114,7 +116,7 @@ def main() -> None:
     c_all.alignment = Alignment(horizontal="left", vertical="center")
     c_all.border = total_border
 
-    for col_idx in range(2, len(CATEGORIES) + 3):
+    for col_idx in range(2, len(categories) + 3):
         col_let = ws.cell(row=total_row, column=col_idx).column_letter
         cell = ws.cell(row=total_row, column=col_idx, value=f"=SUM({col_let}2:{col_let}{total_row - 1})")
         cell.fill = tot_fill
@@ -123,7 +125,7 @@ def main() -> None:
         cell.border = total_border
 
     ws.column_dimensions["A"].width = 15
-    for col_idx in range(2, len(CATEGORIES) + 3):
+    for col_idx in range(2, len(categories) + 3):
         col_let = ws.cell(row=1, column=col_idx).column_letter
         ws.column_dimensions[col_let].width = 24
 
