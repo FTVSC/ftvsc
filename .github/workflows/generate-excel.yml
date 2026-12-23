@@ -1,0 +1,43 @@
+name: Générer récapitulatif Excel
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "data/evenements.csv"
+      - "script/build_recap.py"
+
+permissions:
+  contents: write
+
+jobs:
+  build-excel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Exécuter le script
+        run: python script/build_recap.py
+
+      - name: Téléverser en Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: recap-evenements-excel
+          path: output/evenements_recap_2027.xlsx
+
+      - name: Enregistrer le fichier généré dans ./output/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/evenements_recap_2027.xlsx
+          git diff --staged --quiet || git commit -m "Mise à jour automatique du récapitulatif Excel"
+          git push
