@@ -1,9 +1,11 @@
+import argparse
 from pathlib import Path
+from urllib.parse import urlencode
 import qrcode
 from PIL import Image, ImageDraw, ImageFont
 
 # URL officielle des offres d'emploi France Travail
-URL_OFFRES = "https://candidat.francetravail.fr/offres/emploi/"
+URL_OFFRES_BASE = "https://candidat.francetravail.fr/offres/emploi/"
 
 # Dimensions A4 en pixels à 300 DPI (210 mm x 297 mm)
 LARGEUR, HAUTEUR = 2480, 3508
@@ -41,11 +43,31 @@ def charger_police(taille: int, gras: bool = False) -> ImageFont.ImageFont:
     return ImageFont.load_default()
 
 
-def texte_centre_x(draw: ImageDraw.ImageDraw, texte: str, police: ImageFont.ImageFont, largeur_zone: int, offset_x: int = 0) -> int:
+def texte_centre_x(
+    draw: ImageDraw.ImageDraw,
+    texte: str,
+    police: ImageFont.ImageFont,
+    largeur_zone: int,
+    offset_x: int = 0,
+) -> int:
     """Calcule l'abscisse x pour centrer horizontalement un texte."""
     bbox = draw.textbbox((0, 0), texte, font=police)
     largeur_texte = bbox[2] - bbox[0]
     return offset_x + (largeur_zone - largeur_texte) // 2
+
+
+def construire_url_offres(mot_cle: str = "", lieu: str = "", contrat: str = "") -> str:
+    """Construit l'URL France Travail avec les filtres optionnels."""
+    params = {}
+    if mot_cle:
+        params["motsCles"] = mot_cle
+    if lieu:
+        params["lieu"] = lieu
+    if contrat:
+        params["typeContrat"] = contrat
+    if not params:
+        return URL_OFFRES_BASE
+    return f"{URL_OFFRES_BASE}?{urlencode(params)}"
 
 
 def generer_qr_code(url: str, taille_px: int = 920) -> Image.Image:
@@ -63,14 +85,23 @@ def generer_qr_code(url: str, taille_px: int = 920) -> Image.Image:
 
 
 def creer_affiche(
-    fichier_png: str = "affiche_france_travail.png",
-    fichier_pdf: str = "affiche_france_travail.pdf",
+    dossier_sortie: str = "script/output",
     badge: str = "ESPACE RECRUTEMENT",
     titre: str = "Trouvez votre\nprochain emploi",
     sous_titre: str = "Accès direct aux offres d'emploi France Travail",
     appel_action: str = "Scannez pour consulter les offres",
+    mot_cle: str = "",
+    lieu: str = "",
+    contrat: str = "",
 ) -> None:
     """Compose et exporte l'affiche en PNG et PDF (300 DPI)."""
+    sortie_dir = Path(dossier_sortie)
+    sortie_dir.mkdir(parents=True, exist_ok=True)
+    fichier_png = sortie_dir / "affiche_france_travail.png"
+    fichier_pdf = sortie_dir / "affiche_france_travail.pdf"
+
+    url_cible = construire_url_offres(mot_cle=mot_cle, lieu=lieu, contrat=contrat)
+
     affiche = Image.new("RGB", (LARGEUR, HAUTEUR), COULEUR_FOND)
     draw = ImageDraw.Draw(affiche)
 
@@ -87,8 +118,10 @@ def creer_affiche(
     police_etape = charger_police(36, gras=False)
     police_pied = charger_police(30, gras=False)
 
-    # Badge supérieur
-    draw.rounded_rectangle([140, 105, 650, 180], radius=22, fill=COULEUR_ACCENT)
+    # Badge supérieur (largeur adaptée au texte)
+    bbox_badge = draw.textbbox((0, 0), badge, font=police_badge)
+    largeur_badge = (bbox_badge[2] - bbox_badge[0]) + 76
+    draw.rounded_rectangle([140, 105, 140 + largeur_badge, 180], radius=22, fill=COULEUR_ACCENT)
     draw.text((178, 122), badge, font=police_badge, fill="#FFFFFF")
 
     # Titre principal et sous-titre
@@ -102,7 +135,7 @@ def creer_affiche(
 
     # 3. Insertion du QR code centré
     taille_qr = 920
-    qr_img = generer_qr_code(URL_OFFRES, taille_px=taille_qr)
+    qr_img = generer_qr_code(url_cible, taille_px=taille_qr)
     qr_x = (LARGEUR - taille_qr) // 2
     qr_y = y0 + 120
     affiche.paste(qr_img, (qr_x, qr_y))
@@ -134,7 +167,7 @@ def creer_affiche(
     # 5. Pied de page
     draw.text(
         (180, 3025),
-        "Lien officiel : candidat.francetravail.fr/offres/emploi/",
+        f"Lien officiel : {url_cible}",
         font=police_pied,
         fill=COULEUR_TEXTE_MOYEN,
     )
@@ -151,5 +184,28 @@ def creer_affiche(
     print(f"Affiches générées : {fichier_png} et {fichier_pdf}")
 
 
+def analyser_arguments() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Génère l'affiche France Travail en PNG et PDF.")
+    parser.add_argument("--badge", default="ESPACE RECRUTEMENT")
+    parser.add_argument("--titre", default="Trouvez votre\nprochain emploi")
+    parser.add_argument("--sous-titre", default="Accès direct aux offres d'emploi France Travail")
+    parser.add_argument("--cta", default="Scannez pour consulter les offres")
+    parser.add_argument("--sortie", default="script/output")
+    parser.add_argument("--mot-cle", default="")
+    parser.add_argument("--lieu", default="")
+    parser.add_argument("--contrat", default="")
+    return parser.parse_args()
+
+
 if __name__ == "__main__":
-    creer_affiche()
+    args = analyser_arguments()
+    creer_affiche(
+        dossier_sortie=args.sortie,
+        badge=args.badge,
+        titre=args.titre,
+        sous_titre=args.sous_titre,
+        appel_action=args.cta,
+        mot_cle=args.mot_cle,
+        lieu=args.lieu,
+        contrat=args.contrat,
+    )
