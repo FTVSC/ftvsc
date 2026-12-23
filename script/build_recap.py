@@ -11,9 +11,18 @@ OUT_DIR = BASE_DIR / "output"
 OUT_FILE = OUT_DIR / "evenements_recap_2027.xlsx"
 
 MONTHS = [
-    (1, "janvier", "FFF2CC"),  # Jaune
-    (2, "février", "D9E1F2"),  # Bleu
-    (3, "mars", "E2EFDA"),     # Vert
+    (1, "janvier", "FFF2CC"),     # Jaune
+    (2, "février", "D9E1F2"),     # Bleu
+    (3, "mars", "E2EFDA"),        # Vert
+    (4, "avril", "FCE4D6"),       # Pêche / orange clair
+    (5, "mai", "EDEDED"),         # Gris clair
+    (6, "juin", "E8EAF6"),        # Lavande clair
+    (7, "juillet", "FFF9C4"),     # Jaune citron
+    (8, "août", "E0F2F1"),        # Menthe clair
+    (9, "septembre", "F3E5F5"),   # Lilas clair
+    (10, "octobre", "FFE0B2"),    # Abricot clair
+    (11, "novembre", "E1F5FE"),   # Bleu ciel
+    (12, "décembre", "F1F8E9"),   # Vert pâle
 ]
 
 
