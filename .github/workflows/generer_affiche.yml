@@ -60,7 +60,7 @@ jobs:
         env:
           BADGE: ${{ inputs.badge || 'ESPACE RECRUTEMENT' }}
           TITRE: ${{ inputs.titre || 'Trouvez votre prochain emploi' }}
-          SOUS_TITRE: ${{ inputs.sous_titre || \"Accès direct aux offres d'emploi France Travail\" }}
+          SOUS_TITRE: ${{ inputs.sous_titre || 'Accès direct aux offres d''emploi France Travail' }}
           CTA: ${{ inputs.cta || 'Scannez pour consulter les offres' }}
           MOT_CLE: ${{ inputs.mot_cle || '' }}
           LIEU: ${{ inputs.lieu || '' }}
