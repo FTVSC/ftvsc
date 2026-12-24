@@ -56,13 +56,13 @@ def texte_centre_x(
     return offset_x + (largeur_zone - largeur_texte) // 2
 
 
-def construire_url_offres(mot_cle: str = "", lieu: str = "", contrat: str = "") -> str:
-    """Construit l'URL France Travail avec les filtres optionnels."""
+def construire_url_offres(mot_cle: str = "", departement: str = "", contrat: str = "") -> str:
+    """Construit l'URL France Travail avec les filtres optionnels (dont le département)."""
     params = {}
     if mot_cle:
         params["motsCles"] = mot_cle
-    if lieu:
-        params["lieu"] = lieu
+    if departement:
+        params["departement"] = departement
     if contrat:
         params["typeContrat"] = contrat
     if not params:
@@ -91,7 +91,7 @@ def creer_affiche(
     sous_titre: str = "Accès direct aux offres d'emploi France Travail",
     appel_action: str = "Scannez pour consulter les offres",
     mot_cle: str = "",
-    lieu: str = "",
+    departement: str = "",
     contrat: str = "",
 ) -> None:
     """Compose et exporte l'affiche en PNG et PDF (300 DPI)."""
@@ -100,7 +100,7 @@ def creer_affiche(
     fichier_png = sortie_dir / "affiche_france_travail.png"
     fichier_pdf = sortie_dir / "affiche_france_travail.pdf"
 
-    url_cible = construire_url_offres(mot_cle=mot_cle, lieu=lieu, contrat=contrat)
+    url_cible = construire_url_offres(mot_cle=mot_cle, departement=departement, contrat=contrat)
 
     affiche = Image.new("RGB", (LARGEUR, HAUTEUR), COULEUR_FOND)
     draw = ImageDraw.Draw(affiche)
@@ -192,7 +192,7 @@ def analyser_arguments() -> argparse.Namespace:
     parser.add_argument("--cta", default="Scannez pour consulter les offres")
     parser.add_argument("--sortie", default="script/output")
     parser.add_argument("--mot-cle", default="")
-    parser.add_argument("--lieu", default="")
+    parser.add_argument("--departement", default="")
     parser.add_argument("--contrat", default="")
     return parser.parse_args()
 
@@ -206,6 +206,6 @@ if __name__ == "__main__":
         sous_titre=args.sous_titre,
         appel_action=args.cta,
         mot_cle=args.mot_cle,
-        lieu=args.lieu,
+        departement=args.departement,
         contrat=args.contrat,
     )
