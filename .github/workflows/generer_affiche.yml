@@ -29,8 +29,8 @@ on:
         description: "Filtre mot-clé (optionnel)"
         required: false
         default: ""
-      lieu:
-        description: "Filtre lieu / commune / code INSEE (optionnel)"
+      departement:
+        description: "Filtre département, ex. 75 ou 69 (optionnel)"
         required: false
         default: ""
       contrat:
@@ -63,7 +63,7 @@ jobs:
           SOUS_TITRE: ${{ inputs.sous_titre || 'Accès direct aux offres d''emploi France Travail' }}
           CTA: ${{ inputs.cta || 'Scannez pour consulter les offres' }}
           MOT_CLE: ${{ inputs.mot_cle || '' }}
-          LIEU: ${{ inputs.lieu || '' }}
+          DEPARTEMENT: ${{ inputs.departement || '' }}
           CONTRAT: ${{ inputs.contrat || '' }}
         run: |
           ARGS=(
@@ -76,8 +76,8 @@ jobs:
           if [ -n "$MOT_CLE" ]; then
             ARGS+=(--mot-cle "$MOT_CLE")
           fi
-          if [ -n "$LIEU" ]; then
-            ARGS+=(--lieu "$LIEU")
+          if [ -n "$DEPARTEMENT" ]; then
+            ARGS+=(--departement "$DEPARTEMENT")
           fi
           if [ -n "$CONTRAT" ]; then
             ARGS+=(--contrat "$CONTRAT")
