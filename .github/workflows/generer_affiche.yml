@@ -25,16 +25,53 @@ on:
         description: "Appel à l'action sous le QR code"
         required: false
         default: "Scannez pour consulter les offres"
-      mot_cle:
+      mots_cles:
         description: "Filtre mot-clé (optionnel)"
         required: false
         default: ""
-      departement:
-        description: "Filtre département, ex. 75 ou 69 (optionnel)"
+      lieux:
+        description: "Filtre lieu / code géographique ex. 63D (optionnel)"
         required: false
         default: ""
-      contrat:
+      type_contrat:
         description: "Filtre type de contrat, ex. CDI ou CDD (optionnel)"
+        required: false
+        default: ""
+      domaine:
+        description: "Secteur d'activité (optionnel)"
+        required: false
+        default: ""
+        type: choice
+        options:
+          - ""
+          - "Achats / Comptabilité / Gestion"
+          - "Arts / Artisanat d'art"
+          - "Banque / Assurance"
+          - "Bâtiment / Travaux Publics"
+          - "Commerce / Vente"
+          - "Communication / Multimédia"
+          - "Conseil / Etudes"
+          - "Direction d'entreprise"
+          - "Espaces verts et naturels / Agriculture / Pêche / Soins aux animaux"
+          - "Hôtellerie - Restauration / Tourisme / Animation"
+          - "Immobilier"
+          - "Industrie"
+          - "Informatique / Télécommunication"
+          - "Installation / Maintenance"
+          - "Marketing / Stratégie commerciale"
+          - "Ressources Humaines"
+          - "Santé"
+          - "Secrétariat / Assistanat"
+          - "Services à la personne / à la collectivité"
+          - "Spectacle"
+          - "Sport"
+          - "Transport / Logistique"
+      rayon:
+        description: "Rayon de recherche en km, ex. 10 (optionnel)"
+        required: false
+        default: ""
+      salaire_min:
+        description: "Salaire minimum brut (optionnel)"
         required: false
         default: ""
 
@@ -62,9 +99,12 @@ jobs:
           TITRE: ${{ inputs.titre || 'Trouvez votre prochain emploi' }}
           SOUS_TITRE: ${{ inputs.sous_titre || 'Accès direct aux offres d''emploi France Travail' }}
           CTA: ${{ inputs.cta || 'Scannez pour consulter les offres' }}
-          MOT_CLE: ${{ inputs.mot_cle || '' }}
-          DEPARTEMENT: ${{ inputs.departement || '' }}
-          CONTRAT: ${{ inputs.contrat || '' }}
+          MOTS_CLES: ${{ inputs.mots_cles || '' }}
+          LIEUX: ${{ inputs.lieux || '' }}
+          TYPE_CONTRAT: ${{ inputs.type_contrat || '' }}
+          DOMAINE: ${{ inputs.domaine || '' }}
+          RAYON: ${{ inputs.rayon || '' }}
+          SALAIRE_MIN: ${{ inputs.salaire_min || '' }}
         run: |
           ARGS=(
             --badge "$BADGE"
@@ -73,14 +113,23 @@ jobs:
             --cta "$CTA"
             --sortie "script/output"
           )
-          if [ -n "$MOT_CLE" ]; then
-            ARGS+=(--mot-cle "$MOT_CLE")
+          if [ -n "$MOTS_CLES" ]; then
+            ARGS+=(--mots-cles "$MOTS_CLES")
           fi
-          if [ -n "$DEPARTEMENT" ]; then
-            ARGS+=(--departement "$DEPARTEMENT")
+          if [ -n "$LIEUX" ]; then
+            ARGS+=(--lieux "$LIEUX")
           fi
-          if [ -n "$CONTRAT" ]; then
-            ARGS+=(--contrat "$CONTRAT")
+          if [ -n "$TYPE_CONTRAT" ]; then
+            ARGS+=(--type-contrat "$TYPE_CONTRAT")
+          fi
+          if [ -n "$DOMAINE" ]; then
+            ARGS+=(--domaine "$DOMAINE")
+          fi
+          if [ -n "$RAYON" ]; then
+            ARGS+=(--rayon "$RAYON")
+          fi
+          if [ -n "$SALAIRE_MIN" ]; then
+            ARGS+=(--salaire-min "$SALAIRE_MIN")
           fi
 
           python script/generer_affiche_france_travail.py "${ARGS[@]}"
