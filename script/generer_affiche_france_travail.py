@@ -143,7 +143,7 @@ def creer_affiche(
     # 4. Consignes sous le QR code
     cta_y = qr_y + taille_qr + 75
     draw.text(
-        (texte_centre_x(draw, appel_action, police_cta, LARGEUR), cta_y),
+        (texte_centre_x(draw, appel_action, police_cta , LARGEUR), cta_y),
         appel_action,
         font=police_cta,
         fill=COULEUR_TEXTE_FONCE,
