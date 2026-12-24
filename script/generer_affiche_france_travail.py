@@ -4,8 +4,8 @@ from urllib.parse import urlencode
 import qrcode
 from PIL import Image, ImageDraw, ImageFont
 
-# URL officielle des offres d'emploi France Travail
-URL_OFFRES_BASE = "https://candidat.francetravail.fr/offres/emploi/"
+# URL officielle du moteur de recherche des offres d'emploi France Travail
+URL_OFFRES_BASE = "https://candidat.francetravail.fr/offres/recherche"
 
 # Dimensions A4 en pixels à 300 DPI (210 mm x 297 mm)
 LARGEUR, HAUTEUR = 2480, 3508
@@ -56,15 +56,29 @@ def texte_centre_x(
     return offset_x + (largeur_zone - largeur_texte) // 2
 
 
-def construire_url_offres(mot_cle: str = "", departement: str = "", contrat: str = "") -> str:
-    """Construit l'URL France Travail avec les filtres optionnels (dont le département)."""
+def construire_url_offres(
+    mots_cles: str = "",
+    lieux: str = "",
+    type_contrat: str = "",
+    domaine: str = "",
+    rayon: str = "",
+    salaire_min: str = "",
+) -> str:
+    """Construit l'URL France Travail avec l'ensemble des paramètres de recherche avancés."""
     params = {}
-    if mot_cle:
-        params["motsCles"] = mot_cle
-    if departement:
-        params["departement"] = departement
-    if contrat:
-        params["typeContrat"] = contrat
+    if mots_cles:
+        params["motsCles"] = mots_cles
+    if lieux:
+        params["lieux"] = lieux
+    if type_contrat:
+        params["typeContrat"] = type_contrat
+    if domaine:
+        params["domaine"] = domaine
+    if rayon:
+        params["rayon"] = rayon
+    if salaire_min:
+        params["salaireMin"] = salaire_min
+
     if not params:
         return URL_OFFRES_BASE
     return f"{URL_OFFRES_BASE}?{urlencode(params)}"
@@ -90,9 +104,12 @@ def creer_affiche(
     titre: str = "Trouvez votre\nprochain emploi",
     sous_titre: str = "Accès direct aux offres d'emploi France Travail",
     appel_action: str = "Scannez pour consulter les offres",
-    mot_cle: str = "",
-    departement: str = "",
-    contrat: str = "",
+    mots_cles: str = "",
+    lieux: str = "",
+    type_contrat: str = "",
+    domaine: str = "",
+    rayon: str = "",
+    salaire_min: str = "",
 ) -> None:
     """Compose et exporte l'affiche en PNG et PDF (300 DPI)."""
     sortie_dir = Path(dossier_sortie)
@@ -100,7 +117,14 @@ def creer_affiche(
     fichier_png = sortie_dir / "affiche_france_travail.png"
     fichier_pdf = sortie_dir / "affiche_france_travail.pdf"
 
-    url_cible = construire_url_offres(mot_cle=mot_cle, departement=departement, contrat=contrat)
+    url_cible = construire_url_offres(
+        mots_cles=mots_cles,
+        lieux=lieux,
+        type_contrat=type_contrat,
+        domaine=domaine,
+        rayon=rayon,
+        salaire_min=salaire_min,
+    )
 
     affiche = Image.new("RGB", (LARGEUR, HAUTEUR), COULEUR_FOND)
     draw = ImageDraw.Draw(affiche)
@@ -143,7 +167,7 @@ def creer_affiche(
     # 4. Consignes sous le QR code
     cta_y = qr_y + taille_qr + 75
     draw.text(
-        (texte_centre_x(draw, appel_action, police_cta , LARGEUR), cta_y),
+        (texte_centre_x(draw, appel_action, police_cta, LARGEUR), cta_y),
         appel_action,
         font=police_cta,
         fill=COULEUR_TEXTE_FONCE,
@@ -191,9 +215,12 @@ def analyser_arguments() -> argparse.Namespace:
     parser.add_argument("--sous-titre", default="Accès direct aux offres d'emploi France Travail")
     parser.add_argument("--cta", default="Scannez pour consulter les offres")
     parser.add_argument("--sortie", default="script/output")
-    parser.add_argument("--mot-cle", default="")
-    parser.add_argument("--departement", default="")
-    parser.add_argument("--contrat", default="")
+    parser.add_argument("--mots-cles", default="")
+    parser.add_argument("--lieux", default="")
+    parser.add_argument("--type-contrat", default="")
+    parser.add_argument("--domaine", default="")
+    parser.add_argument("--rayon", default="")
+    parser.add_argument("--salaire-min", default="")
     return parser.parse_args()
 
 
@@ -205,7 +232,10 @@ if __name__ == "__main__":
         titre=args.titre,
         sous_titre=args.sous_titre,
         appel_action=args.cta,
-        mot_cle=args.mot_cle,
-        departement=args.departement,
-        contrat=args.contrat,
+        mots_cles=args.mots_cles,
+        lieux=args.lieux,
+        type_contrat=args.type_contrat,
+        domaine=args.domaine,
+        rayon=args.rayon,
+        salaire_min=args.salaire_min,
     )
