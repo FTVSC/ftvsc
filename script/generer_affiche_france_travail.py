@@ -64,15 +64,13 @@ def construire_url_offres(
     rayon: str = "",
     salaire_min: str = "",
 ) -> str:
-    """Construit l'URL France Travail avec les filtres essentiels."""
+    """Construit l'URL France Travail en gardant de vraies virgules pour les types de contrats."""
     params = {}
     
     if mots_cles:
         params["motsCles"] = mots_cles
     if lieux:
         params["lieux"] = lieux
-    if type_contrat:
-        params["typeContrat"] = type_contrat
     if domaine:
         params["domaine"] = domaine
     if rayon:
@@ -86,7 +84,15 @@ def construire_url_offres(
     params["range"] = "0-19"
     params["tri"] = "0"
 
-    return f"{URL_OFFRES_BASE}?{urlencode(params)}"
+    # Génération de l'URL de base avec urlencode
+    url_finale = f"{URL_OFFRES_BASE}?{urlencode(params)}"
+
+    # Ajout direct de typeContrat à la fin pour éviter que urlencode ne transforme les virgules en %2C
+    if type_contrat:
+        contrats_propres = ",".join([c.strip() for c in type_contrat.split(",") if c.strip()])
+        url_finale += f"&typeContrat={contrats_propres}"
+
+    return url_finale
 
 
 def generer_qr_code(url: str, taille_px: int = 920) -> Image.Image:
@@ -145,7 +151,7 @@ def creer_affiche(
     police_sous_titre = charger_police(44, gras=False)
     police_cta = charger_police(46, gras=True)
     police_etape = charger_police(36, gras=False)
-    police_pied = charger_police(24, gras=False) # Réduit légèrement pour éviter la coupe des longues URL
+    police_pied = charger_police(24, gras=False)
 
     # Badge supérieur (largeur adaptée au texte)
     bbox_badge = draw.textbbox((0, 0), badge, font=police_badge)
@@ -193,7 +199,7 @@ def creer_affiche(
         )
         etape_y += 64
 
-    # 5. Pied de page (avec affichage propre de l'URL complète sans troncature)
+    # 5. Pied de page
     draw.text(
         (180, 3015),
         f"Lien officiel : {url_cible}",
