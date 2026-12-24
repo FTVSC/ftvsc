@@ -34,7 +34,7 @@ on:
         required: false
         default: ""
       type_contrat:
-        description: "Filtre type de contrat, ex. CDI ou CDD (optionnel)"
+        description: "Types de contrat (ex: CDI,CDD,MIS,DIM)"
         required: false
         default: ""
       domaine:
