@@ -38,36 +38,11 @@ on:
         required: false
         default: ""
       domaine:
-        description: "Secteur d'activité (optionnel)"
+        description: "Code domaine optionnel (ex. N)"
         required: false
         default: ""
-        type: choice
-        options:
-          - ""
-          - "Achats / Comptabilité / Gestion"
-          - "Arts / Artisanat d'art"
-          - "Banque / Assurance"
-          - "Bâtiment / Travaux Publics"
-          - "Commerce / Vente"
-          - "Communication / Multimédia"
-          - "Conseil / Etudes"
-          - "Direction d'entreprise"
-          - "Espaces verts et naturels / Agriculture / Pêche / Soins aux animaux"
-          - "Hôtellerie - Restauration / Tourisme / Animation"
-          - "Immobilier"
-          - "Industrie"
-          - "Informatique / Télécommunication"
-          - "Installation / Maintenance"
-          - "Marketing / Stratégie commerciale"
-          - "Ressources Humaines"
-          - "Santé"
-          - "Secrétariat / Assistanat"
-          - "Services à la personne / à la collectivité"
-          - "Spectacle"
-          - "Sport"
-          - "Transport / Logistique"
       rayon:
-        description: "Rayon de recherche en km, ex. 10 (optionnel)"
+        description: "Rayon de recherche en km, ex. 5 (optionnel)"
         required: false
         default: ""
       salaire_min:
