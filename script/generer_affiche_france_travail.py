@@ -64,8 +64,9 @@ def construire_url_offres(
     rayon: str = "",
     salaire_min: str = "",
 ) -> str:
-    """Construit l'URL France Travail avec l'ensemble des paramètres de recherche avancés."""
+    """Construit l'URL France Travail avec les filtres essentiels."""
     params = {}
+    
     if mots_cles:
         params["motsCles"] = mots_cles
     if lieux:
@@ -78,9 +79,13 @@ def construire_url_offres(
         params["rayon"] = rayon
     if salaire_min:
         params["salaireMin"] = salaire_min
+        params["uniteSalaire"] = "M"
 
-    if not params:
-        return URL_OFFRES_BASE
+    # Paramètres de base recommandés
+    params["offresPartenaires"] = "true"
+    params["range"] = "0-19"
+    params["tri"] = "0"
+
     return f"{URL_OFFRES_BASE}?{urlencode(params)}"
 
 
@@ -140,7 +145,7 @@ def creer_affiche(
     police_sous_titre = charger_police(44, gras=False)
     police_cta = charger_police(46, gras=True)
     police_etape = charger_police(36, gras=False)
-    police_pied = charger_police(30, gras=False)
+    police_pied = charger_police(24, gras=False) # Réduit légèrement pour éviter la coupe des longues URL
 
     # Badge supérieur (largeur adaptée au texte)
     bbox_badge = draw.textbbox((0, 0), badge, font=police_badge)
@@ -188,15 +193,15 @@ def creer_affiche(
         )
         etape_y += 64
 
-    # 5. Pied de page
+    # 5. Pied de page (avec affichage propre de l'URL complète sans troncature)
     draw.text(
-        (180, 3025),
+        (180, 3015),
         f"Lien officiel : {url_cible}",
         font=police_pied,
         fill=COULEUR_TEXTE_MOYEN,
     )
     draw.text(
-        (180, 3080),
+        (180, 3065),
         "Format A4 • 300 DPI — Prêt pour l'impression ou l'affichage numérique",
         font=police_pied,
         fill=COULEUR_PIED,
