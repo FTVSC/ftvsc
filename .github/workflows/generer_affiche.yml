@@ -33,10 +33,40 @@ on:
         description: "Filtre lieu / code géographique ex. 63D (optionnel)"
         required: false
         default: ""
-      type_contrat:
-        description: "Types de contrat (ex: CDI,CDD,MIS,DIM)"
+      
+      # --- CASES À COCHER POUR LES CONTRATS ---
+      contrat_cdi:
+        description: "CDI"
         required: false
-        default: ""
+        type: boolean
+        default: true
+      contrat_cdd:
+        description: "CDD"
+        required: false
+        type: boolean
+        default: true
+      contrat_interim:
+        description: "Intérim (MIS)"
+        required: false
+        type: boolean
+        default: false
+      contrat_cdi_interimaire:
+        description: "CDI Intérimaire (DIM)"
+        required: false
+        type: boolean
+        default: false
+      contrat_saisonnier:
+        description: "Saisonnier (SAI)"
+        required: false
+        type: boolean
+        default: false
+      contrat_apprentissage:
+        description: "Apprentissage"
+        required: false
+        type: boolean
+        default: false
+      # ----------------------------------------
+
       domaine:
         description: "Code domaine optionnel (ex. N)"
         required: false
@@ -68,6 +98,22 @@ jobs:
           python -m pip install --upgrade pip
           pip install "qrcode[pil]" pillow
 
+      - name: Préparer les filtres de contrats
+        id: contrats
+        run: |
+          CONTRATS=()
+          if [ "${{ inputs.contrat_cdi }}" = "true" ]; then CONTRATS+=("CDI"); fi
+          if [ "${{ inputs.contrat_cdd }}" = "true" ]; then CONTRATS+=("CDD"); fi
+          if [ "${{ inputs.contrat_interim }}" = "true" ]; then CONTRATS+=("MIS"); fi
+          if [ "${{ inputs.contrat_cdi_interimaire }}" = "true" ]; then CONTRATS+=("DIM"); fi
+          if [ "${{ inputs.contrat_saisonnier }}" = "true" ]; then CONTRATS+=("SAI"); fi
+          if [ "${{ inputs.contrat_apprentissage }}" = "true" ]; then CONTRATS+=("apprentissage"); fi
+          
+          # Jointure avec des virgules
+          IFS=","
+          TYPE_CONTRAT_FINAL="${CONTRATS[*]}"
+          echo "type_contrat=$TYPE_CONTRAT_FINAL" >> $GITHUB_OUTPUT
+
       - name: Générer l'affiche PNG et PDF
         env:
           BADGE: ${{ inputs.badge || 'ESPACE RECRUTEMENT' }}
@@ -76,10 +122,10 @@ jobs:
           CTA: ${{ inputs.cta || 'Scannez pour consulter les offres' }}
           MOTS_CLES: ${{ inputs.mots_cles || '' }}
           LIEUX: ${{ inputs.lieux || '' }}
-          TYPE_CONTRAT: ${{ inputs.type_contrat || '' }}
+          TYPE_CONTRAT: ${{ steps.contrats.outputs.type_contrat }}
           DOMAINE: ${{ inputs.domaine || '' }}
           RAYON: ${{ inputs.rayon || '' }}
-          SALAIRE_MIN: ${{ inputs.salaire_min || '' }}
+          SALAIRE_MIN: ${{ inputs.sala_min || '' }}
         run: |
           ARGS=(
             --badge "$BADGE"
